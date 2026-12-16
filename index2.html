@@ -1,0 +1,480 @@
+
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport"
+        content="width=device-width, initial-scale=1, viewport-fit=cover">
+
+  <title>あなたはサンタを信じますか？</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      font-family: sans-serif;
+      overflow: hidden;
+    }
+
+    /* 最初の画面 */
+    #opening {
+      position: relative;
+      width: 100%;
+      height: 100vh;
+      height: 100dvh;
+
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+
+      padding:
+        max(45px, env(safe-area-inset-top))
+        20px
+        max(30px, env(safe-area-inset-bottom));
+
+      color: white;
+      text-align: center;
+
+      /* 背景画像 */
+      background-image: url("壁紙.jpg");
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+
+      overflow: hidden;
+    }
+
+    /* 背景を少し暗くする */
+    #opening::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.25);
+      pointer-events: none;
+    }
+
+    /* 時計と通知を前面に表示 */
+    #opening > * {
+      position: relative;
+      z-index: 1;
+    }
+
+    /* 日付 */
+    #date {
+      margin-top: 35px;
+      font-size: 18px;
+      font-weight: 400;
+      text-shadow: 0 2px 5px rgba(0,0,0,0.5);
+    }
+
+    /* 時計 */
+    #clock {
+      margin-top: 5px;
+      font-size: clamp(65px, 18vw, 100px);
+      font-weight: 300;
+      line-height: 1.1;
+      letter-spacing: -3px;
+      text-shadow: 0 3px 8px rgba(0,0,0,0.5);
+    }
+
+    /* 通知カード：画面中央 */
+    #notification {
+      width: 100%;
+      max-width: 420px;
+
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+
+      padding: 18px;
+      border-radius: 17px;
+
+      background: rgba(245, 245, 245, 0.88);
+      color: #222;
+
+      text-align: left;
+      border: 1px solid rgba(255,255,255,0.4);
+
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* 通知カードを押したとき */
+    #notification:active {
+      transform: translate(-50%, -50%) scale(0.98);
+    }
+
+    /* 通知上部 */
+    #notification-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      font-size: 12px;
+      color: #555;
+    }
+
+    #notification-app {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    /* LINE風アイコン */
+    #line-icon {
+      width: 22px;
+      height: 22px;
+      border-radius: 7px;
+      background: #06c755;
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+      font-size: 13px;
+    }
+
+    /* 通知本文 */
+    #notification-title {
+      font-size: 16px;
+      font-weight: bold;
+      margin-bottom: 6px;
+    }
+
+    #notification-message {
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    #notification-time {
+      font-size: 11px;
+      color: #777;
+    }
+
+    /* タップ案内 */
+    #tap-guide {
+      position: absolute;
+      top: calc(50% + 100px);
+      left: 50%;
+      transform: translateX(-50%);
+
+      font-size: 12px;
+      color: white;
+      text-shadow: 0 1px 5px black;
+      white-space: nowrap;
+    }
+
+    /* ゲーム画面 */
+    #game {
+      display: none;
+      width: 100%;
+      height: 100vh;
+      height: 100dvh;
+      overflow: hidden;
+    }
+
+    typebot-standard {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- 最初の画面 -->
+  <div id="opening">
+
+    <div id="date"></div>
+
+    <div id="clock"></div>
+
+    <!-- 通知カード -->
+    <div id="notification">
+
+      <div id="notification-header">
+
+        <div id="notification-app">
+          <div id="line-icon">L</div>
+          <span>LINE</span>
+        </div>
+
+        <span id="notification-time">今</span>
+
+      </div>
+
+      <div id="notification-title">
+        AI質問コーナーを開始しようとしています
+      </div>
+
+      <div id="notification-message">
+        チャットを開始する場合は、この通知をタップしてください。
+      </div>
+
+    </div>
+
+    <div id="tap-guide">
+      通知をタップして開く
+    </div>
+
+  </div>
+
+
+  <!-- BGM -->
+  <audio id="bgm" loop preload="auto">
+    <source src="bgm2.mp3" type="audio/mpeg">
+  </audio>
+
+  <!-- ボタン効果音 -->
+  <audio id="buttonSound" preload="auto">
+    <source src="button.mp3" type="audio/mpeg">
+  </audio>
+
+
+  <!-- Typebot -->
+  <div id="game">
+    <typebot-standard></typebot-standard>
+  </div>
+
+
+  <script type="module">
+
+    import Typebot from
+      "https://cdn.jsdelivr.net/npm/@typebot.io/js@0/dist/web.js";
+
+
+    const opening = document.getElementById("opening");
+    const notification = document.getElementById("notification");
+    const game = document.getElementById("game");
+
+    const bgm = document.getElementById("bgm");
+    const buttonSound = document.getElementById("buttonSound");
+
+
+    /* =========================
+       音量設定
+    ========================= */
+
+    const BGM_VOLUME = 0.2;       // BGM：20%
+    const BUTTON_VOLUME = 0.6;    // 効果音：60%
+
+
+    /* =========================
+       Web Audio APIの設定
+    ========================= */
+
+    let audioContext = null;
+    let bgmGain = null;
+    let buttonGain = null;
+
+    function setupAudio() {
+
+      if (audioContext) return;
+
+      const AudioContextClass =
+        window.AudioContext || window.webkitAudioContext;
+
+      if (!AudioContextClass) {
+        console.warn("Web Audio APIに対応していません。");
+        return;
+      }
+
+      audioContext = new AudioContextClass();
+
+      /* BGMの音量調整 */
+
+      const bgmSource =
+        audioContext.createMediaElementSource(bgm);
+
+      bgmGain = audioContext.createGain();
+
+      bgmGain.gain.value = BGM_VOLUME;
+
+      bgmSource.connect(bgmGain);
+      bgmGain.connect(audioContext.destination);
+
+
+      /* 効果音の音量調整 */
+
+      const buttonSource =
+        audioContext.createMediaElementSource(buttonSound);
+
+      buttonGain = audioContext.createGain();
+
+      buttonGain.gain.value = BUTTON_VOLUME;
+
+      buttonSource.connect(buttonGain);
+      buttonGain.connect(audioContext.destination);
+
+    }
+
+
+    /* =========================
+       時計・日付の自動更新
+    ========================= */
+
+    function updateClock() {
+
+      const now = new Date();
+
+      document.getElementById("clock").textContent =
+        now.toLocaleTimeString("ja-JP", {
+          hour: "2-digit",
+          minute: "2-digit",
+          hour12: false
+        });
+
+      document.getElementById("date").textContent =
+        now.toLocaleDateString("ja-JP", {
+          month: "long",
+          day: "numeric",
+          weekday: "long"
+        });
+
+    }
+
+    updateClock();
+
+    setInterval(updateClock, 1000);
+
+
+    /* =========================
+       Typebot・音声の設定
+    ========================= */
+
+    let started = false;
+    let currentInputBlock = null;
+
+
+    /* 通知カードを押したとき */
+
+    notification.addEventListener("click", () => {
+
+      if (started) return;
+
+      started = true;
+
+      /* 音声機能を準備 */
+
+      setupAudio();
+
+      /* iPhoneなどで音声再生を許可する */
+
+      if (audioContext &&
+          audioContext.state === "suspended") {
+
+        audioContext.resume().catch(error => {
+          console.log(
+            "音声を再開できませんでした",
+            error
+          );
+        });
+
+      }
+
+
+      /* 最初の画面を消す */
+
+      opening.style.display = "none";
+
+
+      /* ゲーム画面を表示 */
+
+      game.style.display = "block";
+
+
+      /* Typebotを起動 */
+
+      Typebot.initStandard({
+
+        typebot: "paku8989",
+
+
+        /* 現在の入力ブロックを記録 */
+
+        onNewInputBlock: (inputBlock) => {
+
+          currentInputBlock = inputBlock;
+
+        },
+
+
+        /* 回答が送信されたとき */
+
+        onAnswer: ({ message, blockId }) => {
+
+          const isCurrentBlock =
+            currentInputBlock &&
+            currentInputBlock.id === blockId;
+
+
+          /* Buttonsの回答だけ効果音を鳴らす */
+
+          if (
+            isCurrentBlock &&
+            currentInputBlock.type === "choice input"
+          ) {
+
+            if (
+              audioContext &&
+              audioContext.state === "suspended"
+            ) {
+              audioContext.resume();
+            }
+
+            buttonSound.currentTime = 0;
+
+            buttonSound.play().catch(error => {
+              console.log(
+                "効果音を再生できませんでした",
+                error
+              );
+            });
+
+          }
+
+
+          /* 特定の選択肢でBGMを再生 */
+
+          if (
+            isCurrentBlock &&
+            currentInputBlock.type === "choice input" &&
+            message.trim() === "えっ！！"
+          ) {
+
+            if (
+              audioContext &&
+              audioContext.state === "suspended"
+            ) {
+              audioContext.resume();
+            }
+
+            bgm.currentTime = 0;
+
+            bgm.play().catch(error => {
+              console.log(
+                "BGMを再生できませんでした",
+                error
+              );
+            });
+
+          }
+
+        }
+
+      });
+
+    });
+
+  </script>
+
+</body>
+</html>
