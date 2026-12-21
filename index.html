@@ -41,7 +41,6 @@
       color: white;
       text-align: center;
 
-      /* 背景画像 */
       background-image: url("壁紙.jpeg");
       background-size: cover;
       background-position: center;
@@ -76,20 +75,31 @@
     /* 時計 */
     #clock {
       margin-top: 5px;
-      font-size: clamp(65px, 18vw, 100px);
-      font-weight: 300;
+
+      font-family: "MingLiU_HKSCS-ExtB", sans-serif;
+
+      font-size: clamp(100px, 25vw, 155px);
+      font-weight: 900;
       line-height: 1.1;
-      letter-spacing: -3px;
-      text-shadow: 0 3px 8px rgba(0,0,0,0.5);
+      letter-spacing: -5px;
+
+      color: rgba(225, 205, 255, 0.48);
+
+      -webkit-text-stroke: 1px rgba(255, 255, 255, 0.65);
+
+      text-shadow:
+        0 1px 2px rgba(255, 255, 255, 0.8),
+        0 -1px 3px rgba(190, 160, 255, 0.35),
+        0 4px 8px rgba(100, 70, 150, 0.18);
     }
 
-    /* 通知カード：画面下から約3分の1 */
+    /* 通知カード */
     #notification {
       width: 100%;
       max-width: 420px;
 
       position: absolute;
-      top: 66.7%;
+      top: 72%;
       left: 50%;
       transform: translate(-50%, -50%);
 
@@ -161,7 +171,7 @@
     /* タップ案内 */
     #tap-guide {
       position: absolute;
-      top: calc(66.7% + 100px);
+      top: calc(72% + 90px);
       left: 50%;
       transform: translateX(-50%);
 
@@ -169,6 +179,57 @@
       color: white;
       text-shadow: 0 1px 5px black;
       white-space: nowrap;
+    }
+
+    /* ライト・カメラの配置 */
+    #lock-controls {
+      position: absolute;
+      bottom: max(35px, env(safe-area-inset-bottom));
+      left: 0;
+
+      width: 100%;
+      padding: 0 12%;
+
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+
+      z-index: 2;
+    }
+
+    /* アイコンの丸い背景 */
+    .lock-button {
+      width: 76px;
+      height: 76px;
+
+      border-radius: 50%;
+
+      display: flex;
+      justify-content: center;
+      align-items: center;
+
+      background: rgba(255,255,255,0.25);
+      border: 1px solid rgba(255,255,255,0.5);
+
+      box-shadow: 0 2px 12px rgba(0,0,0,0.12);
+
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+
+    /* アイコン */
+    .lock-button svg {
+      width: 32px;
+      height: 32px;
+
+      stroke: white;
+      fill: none;
+
+      stroke-width: 2.5;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+
+      opacity: 0.95;
     }
 
     /* ゲーム画面 */
@@ -221,8 +282,31 @@
 
     </div>
 
+    <!-- タップ案内 -->
     <div id="tap-guide">
       通知をタップして開く
+    </div>
+
+    <!-- ライト・カメラのアイコン -->
+    <div id="lock-controls">
+
+      <!-- ライト -->
+      <div class="lock-button">
+        <svg viewBox="0 0 32 32">
+          <path d="M11 5h10v4H11z" />
+          <path d="M10 10h12v5l-3 4v8h-6v-8l-3-4z" />
+          <path d="M14 23h4" />
+        </svg>
+      </div>
+
+      <!-- カメラ -->
+      <div class="lock-button">
+        <svg viewBox="0 0 32 32">
+          <path d="M5 11h5l2-3h8l2 3h5v15H5z" />
+          <circle cx="16" cy="18" r="5" />
+        </svg>
+      </div>
+
     </div>
 
   </div>
