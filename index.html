@@ -76,19 +76,25 @@
     #clock {
       margin-top: 5px;
 
-      font-family: "MingLiU_HKSCS-ExtB", sans-serif;
+      font-family:
+        "ヒラギノ明朝 ProN W6",
+        "Hiragino Mincho ProN",
+        serif;
 
       font-size: clamp(100px, 25vw, 155px);
-      font-weight: 900;
+      font-weight: 600;
       line-height: 1.1;
       letter-spacing: -5px;
 
+      /* 半透明の薄紫色 */
       color: rgba(225, 205, 255, 0.48);
 
-      -webkit-text-stroke: 1px rgba(255, 255, 255, 0.65);
+      /* 薄紫色の縁取り */
+      -webkit-text-stroke: 2px rgba(225, 205, 255, 0.48);
 
+      /* 光の反射 */
       text-shadow:
-        0 1px 2px rgba(255, 255, 255, 0.8),
+        0 1px 2px rgba(255, 255, 255, 0.35),
         0 -1px 3px rgba(190, 160, 255, 0.35),
         0 4px 8px rgba(100, 70, 150, 0.18);
     }
